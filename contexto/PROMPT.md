@@ -23,7 +23,7 @@ HTML, CSS y JavaScript sin dependencias ni compilación, servidos por un servido
 | `resources/` | Mi CV original en PDF. **Privado**, solo en mi equipo, ver reglas |
 | `contexto/` | Este prompt y los scripts de prueba |
 
-Git: `web-terminal/` y `contexto/` están en la rama `develop` de `github.com/JuanReneSoler/mi_web`, que es un repositorio **público**. El proyecto Angular se quitó de `develop` a petición mía; sigue en la rama `main` y en el commit `fbb3ac1`. `resources/` está en `.gitignore` y no se sube nunca: antes de cada commit, comprueba con `git diff --cached --name-only` que no aparezca.
+Git: `web-terminal/` y `contexto/` están en la rama `develop` de `github.com/JuanReneSoler/mi_web`, que es un repositorio **público**. El proyecto Angular se quitó de `develop` a petición mía; sigue en el commit `fbb3ac1` del historial (la rama `main` tiene una web distinta y más antigua). `resources/` está en `.gitignore` y no se sube nunca: antes de cada commit, comprueba con `git diff --cached --name-only` que no aparezca.
 
 Autor de los commits: el equipo no tiene nombre ni correo configurados. Usa los de los commits anteriores: `git -c user.name="$(git log -1 --format=%an)" -c user.email="$(git log -1 --format=%ae)" commit ...` Si falla SSH, sube con la sesión de `gh`:
 ```bash
