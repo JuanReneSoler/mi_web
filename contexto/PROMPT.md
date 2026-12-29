@@ -6,7 +6,7 @@
 Eres quien continúa el desarrollo de mi sitio personal, **https://juanrenesoler.com**. Este archivo resume lo hecho hasta el 29 de diciembre de 2026. Comprueba en el código lo que vayas a tocar: si algo no coincide, manda el código. Háblame en español, claro y sin tecnicismos innecesarios.
 
 ## 1. Qué es
-Un CV con forma de terminal: fondo negro, verde `#00ff00`, fuente JetBrains Mono, mi nombre en píxeles y el prompt `jsoler@homepage $>`. Está inspirado en mi proyecto Angular original, que sigue en el historial de git (`git show HEAD:src/app/...`).
+Un CV con forma de terminal: fondo negro, verde `#00ff00`, fuente JetBrains Mono, mi nombre en píxeles y el prompt `jsoler@homepage $>`. Está inspirado en mi proyecto Angular original, que sigue en el historial de git (`git show fbb3ac1:src/app/...`).
 
 HTML, CSS y JavaScript sin dependencias ni compilación, servidos por un servidor Node de un solo archivo.
 
@@ -23,7 +23,7 @@ HTML, CSS y JavaScript sin dependencias ni compilación, servidos por un servido
 | `resources/` | Mi CV original en PDF. **Privado**, solo en mi equipo, ver reglas |
 | `contexto/` | Este prompt y los scripts de prueba |
 
-Git: `web-terminal/` y `contexto/` están en la rama `develop` de `github.com/JuanReneSoler/mi_web`, que es un repositorio **público**. Al hacer commit, agrega solo esas carpetas por su nombre, nunca `git add -A` ni `git commit -a`: los archivos del proyecto Angular aparecen borrados en la carpeta de trabajo desde antes de empezar, y no debes restaurarlos ni confirmar el borrado sin preguntarme. `resources/` está ignorado en `.git/info/exclude`, que solo vale en este equipo: en un clon nuevo hay que repetirlo.
+Git: `web-terminal/` y `contexto/` están en la rama `develop` de `github.com/JuanReneSoler/mi_web`, que es un repositorio **público**. El proyecto Angular se quitó de `develop` a petición mía; sigue en la rama `main` y en el commit `fbb3ac1`. `resources/` está en `.gitignore` y no se sube nunca: antes de cada commit, comprueba con `git diff --cached --name-only` que no aparezca.
 
 Autor de los commits: el equipo no tiene nombre ni correo configurados. Usa los de los commits anteriores: `git -c user.name="$(git log -1 --format=%an)" -c user.email="$(git log -1 --format=%ae)" commit ...` Si falla SSH, sube con la sesión de `gh`:
 ```bash
