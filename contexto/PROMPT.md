@@ -21,11 +21,9 @@ HTML, CSS y JavaScript sin dependencias ni compilación, servidos por un servido
 | `web-terminal/views/construccion.html` | Página temporal "Soy Juan René Soler y estoy mejorando mi sitio" |
 | `web-terminal/views/admin.html` | Entrada con clave en `/admin` |
 | `resources/` | Mi CV original en PDF. **Privado**, solo en mi equipo, ver reglas |
-| `web/` | Primer diseño, descartado porque no me gustó. No reutilizarlo. Solo en mi equipo |
-| `backups/` | Versiones anteriores, ver sección 8 |
 | `contexto/` | Este prompt y los scripts de prueba |
 
-Git: `web-terminal/`, `backups/` y `contexto/` están en la rama `develop` de `github.com/JuanReneSoler/mi_web`, que es un repositorio **público**. Al hacer commit, agrega solo esas carpetas por su nombre, nunca `git add -A` ni `git commit -a`: los archivos del proyecto Angular aparecen borrados en la carpeta de trabajo desde antes de empezar, y no debes restaurarlos ni confirmar el borrado sin preguntarme. `resources/` y `web/` están ignorados en `.git/info/exclude`, que solo vale en este equipo: en un clon nuevo hay que repetirlo.
+Git: `web-terminal/` y `contexto/` están en la rama `develop` de `github.com/JuanReneSoler/mi_web`, que es un repositorio **público**. Al hacer commit, agrega solo esas carpetas por su nombre, nunca `git add -A` ni `git commit -a`: los archivos del proyecto Angular aparecen borrados en la carpeta de trabajo desde antes de empezar, y no debes restaurarlos ni confirmar el borrado sin preguntarme. `resources/` está ignorado en `.git/info/exclude`, que solo vale en este equipo: en un clon nuevo hay que repetirlo.
 
 Autor de los commits: el equipo no tiene nombre ni correo configurados. Usa los de los commits anteriores: `git -c user.name="$(git log -1 --format=%an)" -c user.email="$(git log -1 --format=%ae)" commit ...` Si falla SSH, sube con la sesión de `gh`:
 ```bash
@@ -76,7 +74,7 @@ Para agregar un comando en `index.html`: textos en `text.es` y `text.en` (`names
 1. **Nunca publicar mis referencias** (nombres y celulares de otras personas que están en el PDF de `resources/`). El CV dice "Disponibles a solicitud". Tampoco subir `resources/` a un repositorio público.
 2. No publicar el PDF original; se publican los generados.
 3. No escribir claves ni tokens en archivos del proyecto.
-4. Hacer un backup en `backups/` antes de cada cambio, y no borrar los existentes.
+4. No crear carpetas de backup: pedí dejar solo la versión actual. Antes de cada cambio, comprobar que lo que está en línea coincide con el último commit, para poder volver atrás con git.
 5. Los diseños nuevos se me enseñan antes de publicar. Los cambios pequeños que pido sobre lo que ya está en línea se han publicado directamente, después de probarlos.
 6. Todo texto nuevo va en español e inglés, con buena ortografía. Un cambio en el CV se hace en cinco sitios: `text.es` y `text.en` de `index.html`, `cv.html`, `cv-en.html` y los dos PDF regenerados.
 7. No inventar datos del CV. No hacer commit ni push si no lo pido.
@@ -100,21 +98,10 @@ El desborde de las hojas debe ser 0 y cada PDF debe tener 2 páginas. Con el arg
 
 El zip lleva `package.json`, `server.js` y `views/` en la raíz. El hosting borra el zip al terminar. `hosting_nodejs_replace-environment-variables` reemplaza **todas** las variables: si se usa, hay que incluir `ADMIN_PASSWORD_SHA256`.
 
-**Volver atrás:** empaquetar la carpeta de backup elegida con esa misma estructura y publicarla igual.
+**Volver atrás:** sacar la versión del historial (`git log -- web-terminal`, `git archive COMMIT:web-terminal --format=zip -o paquete.zip`) y publicarla igual.
 
-## 8. Backups
-Cada carpeta es el estado **anterior** al cambio indicado:
-
-| Carpeta (`backups/2026-12-29-...`) | Antes de |
-|---|---|
-| `pagina-provisional` (y `.zip`) | todo: es la página temporal original |
-| `terminal-v1` | la corrección de ortografía |
-| `terminal-v2` | `cv --view` y `cv --download` |
-| `terminal-v3` | el CV en inglés |
-| `terminal-v4` | el inglés por defecto |
-| `terminal-v5` | recordar el idioma |
-| `terminal-v6` | el modo en construcción y la ayuda por comando |
-| `terminal-v7` | el comando `exit` |
+## 8. Versiones anteriores
+Se borraron a petición mía el 29 de diciembre de 2026; solo queda la actual. Las primeras versiones siguen en el historial de git, en `backups/` del commit `71dc428`. El primer diseño descartado (fondo verde claro con todo el CV en una página) ya no existe; no lo repitas, no me gustó.
 
 ## 9. Pendiente o por confirmar conmigo
 - **"Materize UI"** se quitó del CV: no se sabe si era Material UI o Materialize.
