@@ -1,0 +1,9 @@
+{
+  "name": "juanrenesoler-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio personal de Juan René Soler",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22" }
+}

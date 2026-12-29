@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal de Juan René Soler</title>
+<meta name="description" content="Juan René Soler Sirí, ingeniero en Informática y desarrollador de software. Explora mi CV desde una terminal.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cpath d='M6 9l8 7-8 7M17 24h9' fill='none' stroke='%2300ff00' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#00ff00;--text:#b9efb9;--dim:#6fae6f;--line:#1c4a1c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:dark;background:#000;color:var(--text);display:flex;flex-direction:column;
+  font:16px/1.6 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+#screen{flex:1;overflow-y:auto;overflow-x:hidden;padding:24px max(16px,3vw) 40px;scrollbar-color:var(--line) #000}
+#name{display:block;width:min(100%,640px);height:auto;fill:var(--green);margin-bottom:20px}
+p{margin:0 0 12px;max-width:76ch}
+h2,h3{font-size:1em;margin:0;color:var(--green)}
+h2{margin-bottom:10px}
+h3{color:#fff}
+.dim{color:var(--dim)}
+.out{margin:6px 0 26px;overflow-wrap:break-word}
+.out section+section{margin-top:26px}
+.echo,form{display:flex;gap:1ch}
+.ps{color:var(--green);white-space:nowrap}
+.echo span:last-child{color:#fff;overflow-wrap:anywhere}
+input{flex:1;background:none;border:0;padding:0;color:#fff;font:inherit;outline:0;caret-color:var(--green);caret-shape:block}
+ul{list-style:none;margin:6px 0 20px;padding:0;max-width:80ch}
+li{padding-left:2ch;position:relative;margin-bottom:6px}
+li::before{content:"-";position:absolute;left:0;color:var(--green)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 3ch;margin:0}
+dt{color:var(--green)}dd{margin:0}
+a{color:#fff;text-decoration-color:var(--green);text-underline-offset:.25em}
+a:hover{background:var(--green);color:#000}
+button{font:inherit;color:var(--green);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:hover{background:var(--green);color:#000}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+nav{display:flex;overflow-x:auto;border-top:1px solid var(--line);padding:0 max(4px,calc(3vw - 12px));scrollbar-width:none}
+nav button{flex:none;min-height:48px;padding:0 12px}
+@media(max-width:560px){
+  body{font-size:15px}input{font-size:16px}
+  dl:not(.cmds){grid-template-columns:minmax(0,1fr);gap:0}dl:not(.cmds) dd{margin-bottom:10px}.cmds{gap:6px 2ch}
+}
+</style>
+</head>
+<body>
+<main id="screen">
+  <h1 style="margin:0;font-size:0"><svg id="name" role="img" aria-label="Juan René Soler"></svg></h1>
+  <div id="log" aria-live="polite"></div>
+  <form id="form"><label class="ps" for="cmd">jsoler@homepage $&gt;</label><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form>
+  <noscript><p>Juan René Soler Sirí, ingeniero en Informática y desarrollador de software. Contacto: juanr.soler_93@hotmail.es. Activa JavaScript para usar la terminal.</p></noscript>
+</main>
+<nav id="keys" aria-label="Comandos"></nav>
+<script>
+{
+const $ = id => document.getElementById(id);
+const screen = $('screen'), log = $('log'), input = $('cmd');
+
+// Nombre dibujado con píxeles (5 x 7 por letra, dos filas extra para la tilde).
+const font = {
+  J:'00111 00010 00010 00010 00010 10010 01100', U:'10001 10001 10001 10001 10001 10001 01110',
+  A:'01110 10001 10001 11111 10001 10001 10001', N:'10001 11001 10101 10101 10011 10001 10001',
+  R:'11110 10001 10001 11110 10100 10010 10001', E:'11111 10000 10000 11110 10000 10000 11111',
+  S:'01111 10000 10000 01110 00001 00001 11110', O:'01110 10001 10001 10001 10001 10001 01110',
+  L:'10000 10000 10000 10000 10000 10000 11111' };
+let px = '';
+[['JUAN RENE', 2], ['SOLER', 11]].forEach(([word, y]) => [...word].forEach((c, i) =>
+  (font[c] || '').split(' ').forEach((bits, r) => [...bits].forEach((b, k) => {
+    if (b === '1') px += `<rect x="${i * 6 + k}" y="${y + r}" width=".88" height=".88"/>`;
+  }))));
+px += '<rect x="51" y="0" width=".88" height=".88"/><rect x="50" y="1" width=".88" height=".88"/>';
+$('name').setAttribute('viewBox', '0 0 53 18');
+$('name').innerHTML = px;
+
+const list = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const pairs = a => `<dl>${a.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const job = (name, role, items) => `<h3>${name}</h3><div class="dim">${role}</div>${items ? list(items) : ''}`;
+const part = (title, body) => `<section><h2># ${title}</h2>${body}</section>`;
+const links = [
+  ['Email', '<a href="mailto:juanr.soler_93@hotmail.es">juanr.soler_93@hotmail.es</a>'],
+  ['GitHub', '<a href="https://github.com/JuanReneSoler" target="_blank" rel="noopener">github.com/JuanReneSoler</a>'],
+  ['LinkedIn', '<a href="https://www.linkedin.com/in/juan-ren%C3%A9-soler-sir%C3%AD-07494014b/" target="_blank" rel="noopener">Juan René Soler Sirí</a>']];
+
+const text = {
+es: {
+  names: { help:'ayuda', about:'sobre', exp:'experiencia', projects:'proyectos', skills:'habilidades', edu:'formación', contact:'contacto', cv:'cv', view:'cv --view', dl:'cv --download', lang:'lang en', clear:'limpiar' },
+  desc: { help:'muestra esta lista', about:'quién soy', exp:'dónde he trabajado', projects:'proyectos recientes', skills:'lenguajes y herramientas', edu:'estudios y cursos', contact:'cómo escribirme', cv:'todo el CV de una vez', view:'abre el CV con diseño (-v)', dl:'descarga el CV en PDF (-d)', lang:'switch to English', clear:'limpia la pantalla' },
+  hello: 'Escribe un comando o toca uno de la lista.',
+  tip: 'Tab completa el comando. Las flechas ↑ y ↓ recorren el historial.',
+  bad: 'Comando no encontrado:', hint: 'Escribe "ayuda" para ver los disponibles.', switched: 'Idioma cambiado a español.',
+  opening: 'Abriendo el CV en otra pestaña. Si no se abre:', saving: 'Descargando el CV en PDF. Si no empieza:', open: 'ver el CV', save: 'descargar el PDF',
+  usage: 'Uso: cv [--view | -v] [--download | -d]',
+  sudo: 'jsoler no está en el archivo sudoers. Este incidente será reportado.',
+  about: part('Sobre mí', `<p>Ingeniero en Informática con más de 8 años de experiencia en desarrollo de software, especializado en aplicaciones web y móviles.</p><p>He liderado e implementado soluciones tecnológicas para entidades públicas y privadas, destacando por la mejora de procesos, automatización de flujos y optimización del rendimiento de sistemas.</p>`),
+  exp: part('Experiencia', job('Cámara de Diputados', 'Desarrollador de software, 2018–actualidad', [
+      'Soluciones personalizadas para la gestión de procesos congresuales a través del Sistema SIL.',
+      'SIL Ciudadano: plataforma de acceso público a la información legislativa.',
+      'SIL personalizado: soporte adaptado a las necesidades de los diputados.',
+      'Sistema de Votación Mano Levantada, para sesiones realizadas fuera del hemiciclo.',
+      'Levantamiento de requerimientos, análisis funcional, pruebas de software y soporte directo a usuarios del Congreso.',
+      'Tecnologías: AngularJS, ASP.NET, SQL Server, JavaScript y TypeScript.'])
+    + job('Sistema Único de Beneficiarios (SIUBEN)', 'Desarrollador de software, 2017', [
+      'Apps móviles Estructura Espejo y Sistema de Levantamiento, para recolectar datos en hogares en situación de vulnerabilidad.',
+      'App móvil Datos Abiertos SIUBEN, con acceso público a los datos estadísticos de la institución.',
+      'Procesos ETL y módulos clave del flujo de información entre las apps y la infraestructura.',
+      'Interfaces con Xamarin Forms, bases de datos en SQL Server y servicios con .NET Web API.'])),
+  projects: part('Proyectos', job('Concentra - Innovix', 'Desarrollador full stack, 2024', [
+      'Desarrollo de la aplicación BLUE.', 'Diseño de interfaz en React con TypeScript y JavaScript.',
+      'Docker, Kubernetes y DevOps en Azure.', 'Pruebas unitarias y de UI.'])
+    + job('Castillos Software Solution', '2025', ['Módulos reutilizables en .NET 8, implementados en dos proyectos de backend, que optimizaron los tiempos de desarrollo.'])),
+  skills: part('Habilidades', pairs([['Lenguajes','C#, JavaScript, TypeScript, Python, Java'],['Frameworks','React, React Native, Xamarin, Node.js, AngularJS'],['Bases de datos','SQL Server, MySQL, MongoDB, Oracle'],['DevOps y nube','Azure, Google Cloud, Docker, Kubernetes'],['Otros','ASP.NET, ETL, microservicios, UI/UX'],['Idiomas','Español, inglés']])),
+  edu: part('Formación', `<h3>Ingeniería en Informática</h3><p class="dim">UTESA, 2014–2020</p>` + pairs([['Programación','ReactJS, NodeJS, Complete Full-Stack JavaScript, TypeScript, Patrones de Diseño en C# con ASP.NET, Python, Vue.js, C#'],['Datos','Administración en Microsoft SQL Server'],['Sistemas','Fedora Linux, Vim'],['Ciberseguridad','Diplomado en Ciberseguridad, Web Hacking para Principiantes'],['Gestión','Guía PMBOK, INTEC (2023)']])),
+  contact: part('Contacto', pairs(links)) },
+en: {
+  names: { help:'help', about:'about', exp:'experience', projects:'projects', skills:'skills', edu:'education', contact:'contact', cv:'resume', view:'resume --view', dl:'resume --download', lang:'lang es', clear:'clear' },
+  desc: { help:'show this list', about:'who I am', exp:'where I have worked', projects:'recent projects', skills:'languages and tools', edu:'studies and courses', contact:'how to reach me', cv:'the whole resume at once', view:'open the designed resume (-v)', dl:'download the resume as PDF (-d)', lang:'cambiar a español', clear:'clear the screen' },
+  hello: 'Type a command or tap one from the list.',
+  tip: 'Tab completes a command. The ↑ and ↓ arrows browse the history.',
+  bad: 'Command not found:', hint: 'Type "help" to see what is available.', switched: 'Language changed to English.',
+  opening: 'Opening the resume in a new tab. If it does not open:', saving: 'Downloading the resume as PDF. If it does not start:', open: 'view the resume', save: 'download the PDF',
+  usage: 'Usage: resume [--view | -v] [--download | -d]',
+  sudo: 'jsoler is not in the sudoers file. This incident will be reported.',
+  about: part('About me', `<p>Computer engineer with more than 8 years of experience in software development, specialized in web and mobile applications.</p><p>I have led and delivered technology solutions for public and private organizations, with a focus on process improvement, workflow automation and system performance.</p>`),
+  exp: part('Experience', job('Chamber of Deputies (Cámara de Diputados)', 'Software Developer, 2018–present', [
+      'Custom solutions to manage congressional processes through the SIL system.',
+      'SIL Ciudadano: a platform for public access to legislative information.',
+      'Personalized SIL: support tailored to the needs of the deputies.',
+      'Show-of-hands voting system, for sessions held outside the chamber.',
+      'Requirements gathering, functional analysis, software testing and direct support to users in Congress.',
+      'Technologies: AngularJS, ASP.NET, SQL Server, JavaScript and TypeScript.'])
+    + job('Sistema Único de Beneficiarios (SIUBEN)', 'Software Developer, 2017', [
+      'Mobile apps Estructura Espejo and Sistema de Levantamiento, to collect data in vulnerable households.',
+      'Datos Abiertos SIUBEN mobile app, giving the public access to the institution\'s statistics.',
+      'ETL processes and key modules for the data flow between the apps and the infrastructure.',
+      'Interfaces in Xamarin Forms, SQL Server databases and .NET Web API services.'])),
+  projects: part('Projects', job('Concentra - Innovix', 'Full Stack Developer, 2024', [
+      'Development of the BLUE application.', 'UI design in React with TypeScript and JavaScript.',
+      'Docker, Kubernetes and DevOps in Azure.', 'Unit and UI testing.'])
+    + job('Castillos Software Solution', '2025', ['Reusable .NET 8 modules, used in two backend projects, which reduced development time.'])),
+  skills: part('Skills', pairs([['Languages','C#, JavaScript, TypeScript, Python, Java'],['Frameworks','React, React Native, Xamarin, Node.js, AngularJS'],['Databases','SQL Server, MySQL, MongoDB, Oracle'],['DevOps & cloud','Azure, Google Cloud, Docker, Kubernetes'],['Other','ASP.NET, ETL, microservices, UI/UX'],['Spoken','Spanish, English']])),
+  edu: part('Education', `<h3>Computer Engineering</h3><p class="dim">UTESA, 2014–2020</p>` + pairs([['Programming','ReactJS, NodeJS, Complete Full-Stack JavaScript, TypeScript, Design Patterns in C# with ASP.NET, Python, Vue.js, C#'],['Data','Microsoft SQL Server administration'],['Systems','Fedora Linux, Vim'],['Cybersecurity','Diploma in Cybersecurity, Web Hacking for Beginners'],['Management','PMBOK Guide, INTEC (2023)']])),
+  contact: part('Contact', pairs(links)) } };
+
+let lang = 'es';
+const order = ['help','about','exp','projects','skills','edu','contact','cv','view','dl','lang','clear'];
+// Se aceptan los nombres de ambos idiomas y los de la terminal original.
+const alias = { __proto__: null, 'list projects':'projects', 'list skills':'skills', 'list educ':'edu', formacion:'edu', ls:'help', cls:'clear', download:'dl' };
+for (const l of ['es','en']) for (const k of order) if (k !== 'lang') alias[text[l].names[k]] = k;
+
+const button = k => `<button type="button" data-run="${text[lang].names[k]}">${text[lang].names[k]}</button>`;
+const help = () => pairs(order.map(k => [button(k), text[lang].desc[k]])).replace('<dl>', '<dl class="cmds">') + `<p class="dim" style="margin-top:14px">${text[lang].tip}</p>`;
+const keys = () => { $('keys').innerHTML = order.map(button).join(''); };
+
+// Opciones de "cv" y "resume".
+const flags = { __proto__: null, '-v':'view', '--view':'view', '--ver':'view', '-d':'dl', '--download':'dl', '--descargar':'dl' };
+const files = {
+  es: { page: '<a href="/cv" target="_blank" rel="noopener">', pdf: '<a href="/cv.pdf" download="CV-Juan-Rene-Soler.pdf">' },
+  en: { page: '<a href="/cv-en" target="_blank" rel="noopener">', pdf: '<a href="/cv-en.pdf" download="Resume-Juan-Rene-Soler.pdf">' } };
+const follow = html => { const d = document.createElement('div'); d.innerHTML = html; document.body.append(d); d.firstChild.click(); d.remove(); };
+
+function answer(cmd) {
+  const t = text[lang], { page, pdf } = files[lang], [name, ...opts] = cmd.split(' ');
+  let k = alias[cmd];
+  if (opts.length && alias[name] === 'cv') {
+    k = opts.length === 1 && flags[opts[0]];
+    if (!k) return `<p>${t.usage}</p>`;
+  }
+  if (k === 'view') { follow(page + '</a>'); return `<p>${t.opening} ${page}${t.open}</a></p>`; }
+  if (k === 'dl') { follow(pdf + '</a>'); return `<p>${t.saving} ${pdf}${t.save}</a></p>`; }
+  if (k === 'help') return help();
+  if (k === 'cv') return ['about','exp','projects','skills','edu','contact'].map(x => t[x]).join('');
+  if (k) return t[k];
+  if (cmd === 'lang es' || cmd === 'lang en') {
+    lang = cmd.slice(5); document.documentElement.lang = lang; keys();
+    return `<p>${text[lang].switched}</p>` + help();
+  }
+  if (cmd === 'whoami') return '<p>Juan René Soler Sirí</p>';
+  if (cmd.split(' ')[0] === 'sudo') return `<p>${t.sudo}</p>`;
+  return null;
+}
+
+const past = []; let at = 0;
+function run(raw) {
+  const cmd = raw.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (cmd) { past.push(raw.trim()); at = past.length; }
+  if (alias[cmd] === 'clear') { log.textContent = ''; screen.scrollTop = 0; return; }
+  const echo = document.createElement('div'), out = document.createElement('div');
+  echo.className = 'echo'; out.className = 'out';
+  echo.innerHTML = '<span class="ps">jsoler@homepage $&gt;</span><span></span>';
+  echo.lastChild.textContent = raw;
+  log.append(echo);
+  if (cmd) {
+    const html = answer(cmd);
+    if (html === null) out.textContent = `${text[lang].bad} ${raw.trim()}. ${text[lang].hint}`;
+    else out.innerHTML = html;
+    log.append(out);
+  }
+  // Muestra el final, sin dejar fuera el principio de una respuesta larga.
+  screen.scrollTop = Math.min(screen.scrollHeight, echo.offsetTop - screen.offsetTop - 16);
+}
+
+$('form').addEventListener('submit', e => { e.preventDefault(); const v = input.value; input.value = ''; run(v); });
+input.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    at = Math.max(0, Math.min(past.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
+    input.value = past[at] || '';
+  } else if (e.key === 'Tab' && !e.shiftKey && input.value) {
+    const v = input.value.toLowerCase();
+    const hit = [...order.map(k => text[lang].names[k]), ...Object.keys(alias), 'whoami'].find(n => n.startsWith(v) && n !== v);
+    if (hit) { e.preventDefault(); input.value = hit; }
+  } else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); run('clear'); }
+});
+const mouse = matchMedia('(pointer: fine)').matches;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-run]');
+  if (b) run(b.dataset.run);
+  // En el móvil no se abre el teclado al tocar un comando.
+  if (b ? mouse : e.target.closest('#screen') && !e.target.closest('a') && !String(getSelection())) input.focus({ preventScroll: true });
+});
+
+keys();
+log.innerHTML = `<div class="out"><p>Ingeniero en Informática, desarrollador de software.<br><span class="dim">${text.es.hello}</span></p>${help()}</div>`;
+if (mouse) input.focus({ preventScroll: true });
+}
+</script>
+</body>
+</html>
